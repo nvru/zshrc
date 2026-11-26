@@ -171,7 +171,7 @@ fi
 tty_name=$(tty)
 tty_name=${tty_name#/dev/}
 
-theme="oblong"
+theme="obolong"
 
 case "$theme" in
 p10k)
@@ -208,6 +208,14 @@ oblong | obolong)
 	PROMPT="$PS1"
 	RPS1='%(?::%F{red}$?)'
 	;;
+monochrome)
+       local white="%F{255}"
+       local gray="%F{245}"
+       local dim="%F{240}"
+       local reset="%f"
+
+       PROMPT="${white}%~ ${dim}\$(git_branch)${reset}
+${gray}❯ ${reset}"
 *)
 	PROMPT="${fg_light}%n${nc} in ${blue_soft}%~${nc}${white}\$(git_branch)\$(go_version) ${prompt_symbol} "
 	;;
@@ -237,6 +245,7 @@ setopt extendedglob
 setopt AUTO_PUSHD
 setopt PUSHD_IGNORE_DUPS
 setopt PUSHD_SILENT
+setopt interactive_comments
 
 # Completion
 autoload -Uz compinit
@@ -298,10 +307,14 @@ if command -v nvim >/dev/null 2>&1; then
 	export EDITOR="nvim"
 	export VISUAL="nvim"
 	export MANPAGER="nvim +Man!"
-else
-	export EDITOR="vim"
-	export VISUAL="vim"
-	export MANPAGER="less"
+elif command -v vim >/dev/null 2>&1; then
+        export EDITOR="vim"
+        export VISUAL="vim"
+        export MANPAGER="less"
+elif command -v vis >/dev/null 2>&1; then
+       export EDITOR="vis"
+       export VISUAL="vis"
+       export MANPAGER="less"
 fi
 
 export LS_COLORS='no=00:fi=00:di=00;34:ln=01;36:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arj=01;31:*.taz=01;31:*.lzh=01;31:*.zip=01;31:*.z=01;31:*.Z=01;31:*.gz=01;31:*.bz2=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.jpg=01;35:*.jpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.avi=01;35:*.fli=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.ogg=01;35:*.mp3=01;35:*.wav=01;35:*.xml=00;31:'
@@ -327,7 +340,21 @@ else
 	export GPG_TTY="$TTY"
 fi
 
-[[ -n "$TERM" ]] && infocmp "$TERM" >/dev/null 2>&1 || export TERM=xterm
+if [ -z "${TERM:-}" ] || ! infocmp "$TERM" >/dev/null 2>&1; then
+       for t in xterm-256color xterm screen-256color screen vt100 dumb; do
+               if command -v infocmp >/dev/null 2>&1 &&
+                       infocmp "$t" >/dev/null 2>&1; then
+                       TERM="$t"
+                       export TERM
+                       break
+               fi
+       done
+fi
+
+if [ -z "${TERM:-}" ]; then
+       TERM=dumb
+       export TERM
+fi
 
 # =========================
 # Source
@@ -363,7 +390,7 @@ fi
 # Functions
 # =========================
 
-mk() { mkdir -p nmap content creds misc exploits scripts vpn; }
+mk() { mkdir -pv nmap content creds misc exploits scripts vpn; }
 
 git_branch() {
 	local branch
@@ -503,6 +530,7 @@ alias c='clear'
 alias grep='grep --color=auto'
 alias open='xdg-open'
 alias yayf="yay -Slq | fzf --multi --preview 'yay -Sii {1}' --preview-window=down:75% | xargs -ro yay -S"
+alias vpm='vpm --color=yes'
 
 if command -v eza >/dev/null 2>&1 && eza --version >/dev/null 2>&1; then
 	alias l='eza -lahg --icons --group-directories-first'
