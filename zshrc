@@ -517,8 +517,8 @@ alias fgrep="fgrep --color=auto"
 alias egrep="egrep --color=auto"
 alias dd="dd status=progress"
 alias cp="cp -i -v"
-alias rm="rm -i"
-alias mv="mv -i"
+alias rm="rm -iv"
+alias mv="mv -iv"
 alias df="df -h"
 alias free="free -h"
 alias du="du -h"
@@ -557,11 +557,16 @@ elif command -v exa >/dev/null 2>&1 && exa --version >/dev/null 2>&1; then
 	alias lold='exa -lahg --sort=modified --reverse --icons'
 	[[ -n ${functions[compdef]} ]] && compdef exa=ls
 else
-	alias l='ls -ahls --color=auto'
-	alias sl='ls --color=auto'
-	alias ls='ls --color=auto'
-	alias ll='ls -lh'
-	alias la='ls -lha'
+	alias l='ls -lahg --color=auto --group-directories-first'
+	alias ls='ls -g --color=auto --group-directories-first'
+	alias sl='ls'
+	alias ll='ls -lhg --color=auto --group-directories-first'
+	alias la='ls -lahg --color=auto --group-directories-first'
+	alias lt='tree -a --dirsfirst'
+	alias l2='tree -a --dirsfirst -L 2'
+	alias l3='tree -a --dirsfirst -L 3'
+	alias lnew='ls -lahgt --color=auto --group-directories-first'
+	alias lold='ls -lahgtr --color=auto --group-directories-first'
 fi
 
 alias rot13="tr 'A-Za-z' 'N-ZA-Mn-za-m'"
